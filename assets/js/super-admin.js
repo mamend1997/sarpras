@@ -699,7 +699,7 @@
         link.click(); URL.revokeObjectURL(url);
       } catch (error) { toast(error.message, true); }
     }
-    if (button.matches("[data-modal-close]") || event.target === $("#platformModal")) closeModal();
+    if (button.matches("[data-modal-close]")) closeModal();
     if (button.matches("#platformLogout")) {
       try { await api("/api/platform/logout", "POST", {}); } catch {}
       $("#platform").classList.add("hidden");
@@ -708,7 +708,6 @@
     if (button.matches("#mobileNavToggle")) $("#platformNav").parentElement.classList.toggle("open");
   }
   document.addEventListener("click", handleClick);
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
   async function init() {
     try {
       applyPlatformBranding(await api("/api/branding"));

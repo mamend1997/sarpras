@@ -3699,7 +3699,6 @@
         preview.classList.remove("hidden");
       }
     });
-    $("#modalBackdrop")?.addEventListener("click", (event) => { if (event.target.id === "modalBackdrop") closeModal(); });
     $("#recordForm")?.addEventListener("submit", saveRecord);
     $("#helpTicketForm")?.addEventListener("submit", saveHelpTicket);
   }
@@ -6931,7 +6930,7 @@
     });
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openTopbarSearch(); }
-      if (event.key === "Escape") { closeModal(); closeTopbarProfileMenu(); closeNotificationDropdown(); closeTopbarSearch(); }
+      if (event.key === "Escape") { closeTopbarProfileMenu(); closeNotificationDropdown(); closeTopbarSearch(); }
     });
     window.addEventListener("resize", () => { if (page === "dashboard") drawChart(); });
     window.addEventListener("online", async () => {
