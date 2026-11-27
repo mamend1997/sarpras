@@ -42,7 +42,7 @@ function loadEncryptionKey() {
   const keyPath = path.join(path.dirname(dbPath), ".sarprah-key");
   if (fs.existsSync(keyPath)) {
     const key = Buffer.from(fs.readFileSync(keyPath, "utf8").trim(), "base64");
-    if (key.length !== 32) throw new Error("Kunci enkripsi Sarprah tidak valid.");
+    if (key.length !== 32) throw new Error("Kunci enkripsi E-Rumaksa tidak valid.");
     return key;
   }
   const key = crypto.randomBytes(32);
@@ -260,7 +260,7 @@ function decryptToken(value) {
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
   } catch {
-    throw new Error("Token Telegram tidak dapat dibuka. Periksa SARPRAH_ENCRYPTION_KEY atau file .sarprah-key.");
+    throw new Error("Token Telegram tidak dapat dibuka. Periksa SARPRAH_ENCRYPTION_KEY atau file kunci enkripsi.");
   }
 }
 
@@ -278,7 +278,7 @@ function defaultPlatformState() {
   const featureKeys = ["dashboard", "school", "types", "categories", "units", "locations", "ownerships", "suppliers", "funds", "academicYears", "goods", "usages", "stocktakes", "barcode", "repairTickets", "maintenanceCalendar", "loans", "procurements", "disposals", "depreciations", "reports"];
   return {
     settings: {
-      branding: { appName: "Sarprah", tagline: "Sistem Manajemen Sarana & Prasarana", logo: "" },
+      branding: { appName: "E-Rumaksa", tagline: "Sistem Manajemen Sarana & Prasarana", logo: "/assets/images/erumaksa-logo.png" },
       defaultMenus: featureKeys,
       qrisImage: "",
       paymentGateways: {
@@ -387,7 +387,7 @@ function createSchoolState(school, admin) {
       logo: "",
       footer: school.name
     },
-    settings: { appName: "Sarprah", appLogo: "" },
+    settings: { appName: "E-Rumaksa", appLogo: "/assets/images/erumaksa-logo.png" },
     ...Object.fromEntries(collections.map((key) => [key, []])),
     accounts: [admin]
   };
@@ -408,7 +408,7 @@ function importLegacySchoolBackupIfConfigured() {
   const admins = Array.isArray(state?.accounts)
     ? state.accounts.filter((account) => account?.role === "Administrator")
     : [];
-  if (backup.app !== "Sarprah" || backup.formatVersion !== 1 ||
+  if (!["Sarprah", "E-Rumaksa"].includes(backup.app) || backup.formatVersion !== 1 ||
       !state || typeof state.school?.name !== "string" || !state.school.name.trim() ||
       admins.length !== 1) {
     throw new Error("Format backup sekolah tidak valid atau tidak memiliki tepat satu Administrator.");
@@ -432,6 +432,16 @@ function ensurePlatformBootstrap() {
   const data = platformState();
   if (!Array.isArray(data.schools)) data.schools = [];
   let changed = false;
+  data.settings ||= {};
+  data.settings.branding ||= {};
+  if (data.settings.branding.appName === "Sarprah") {
+    data.settings.branding.appName = "E-Rumaksa";
+    changed = true;
+  }
+  if (!data.settings.branding.logo) {
+    data.settings.branding.logo = "/assets/images/erumaksa-logo.png";
+    changed = true;
+  }
   const listedSchoolIds = new Set(data.schools.map((school) => school.id));
   for (const { id, payload } of getAllSchools.all()) {
     if (listedSchoolIds.has(id)) continue;
@@ -559,7 +569,7 @@ function createBackup(schoolId = "") {
   const state = schoolId ? tenantState(schoolId) : currentState();
   if (!state) throw new Error("Data aplikasi belum tersedia untuk di-backup.");
   return {
-    app: "Sarprah",
+    app: "E-Rumaksa",
     formatVersion: 1,
     createdAt: new Date().toISOString(),
     state
@@ -609,8 +619,8 @@ async function sendTelegramBackup(config, schoolId) {
   const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const form = new FormData();
   form.append("chat_id", config.chat_id);
-  form.append("document", file, `sarprah-${school.code}-backup-${backup.createdAt.slice(0, 10)}.json`);
-  form.append("caption", `Backup Sarprah ${school.name} (${school.code}) · ${backup.createdAt}`);
+  form.append("document", file, `erumaksa-${school.code}-backup-${backup.createdAt.slice(0, 10)}.json`);
+  form.append("caption", `Backup E-Rumaksa ${school.name} (${school.code}) · ${backup.createdAt}`);
   await telegramRequest(token, "sendDocument", form);
 }
 
@@ -621,8 +631,8 @@ async function sendPlatformTelegramBackup(config) {
   const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const form = new FormData();
   form.append("chat_id", config.chat_id);
-  form.append("document", file, `sarprah-saas-backup-${backup.createdAt.slice(0, 10)}.json`);
-  form.append("caption", `Backup platform Sarprah SaaS · ${backup.createdAt}`);
+  form.append("document", file, `erumaksa-platform-backup-${backup.createdAt.slice(0, 10)}.json`);
+  form.append("caption", `Backup platform E-Rumaksa · ${backup.createdAt}`);
   await telegramRequest(token, "sendDocument", form);
 }
 
@@ -786,7 +796,7 @@ async function createProviderCheckout(provider, payment, school, req) {
   const amount = Math.trunc(Number(payment.amount));
   if (!Number.isSafeInteger(amount) || amount < 1) throw new Error("Nominal tagihan tidak valid untuk pembayaran online.");
   const orderId = `SARP-${payment.id}-${crypto.randomBytes(4).toString("hex")}`;
-  const description = `Langganan Sarprah ${payment.period || "bulanan"} · ${String(school.name || "").slice(0, 100)}`;
+  const description = `Langganan E-Rumaksa ${payment.period || "bulanan"} · ${String(school.name || "").slice(0, 100)}`;
   const returnUrl = `${baseUrl}/?payment=return`;
   let endpoint = "";
   let headers = { "Content-Type": "application/json" };
@@ -821,7 +831,7 @@ async function createProviderCheckout(provider, payment, school, req) {
       merchantOrderId: orderId,
       productDetails: description.slice(0, 255),
       email: school.email || "admin@sarprah.id",
-      customerVaName: "Sarprah",
+      customerVaName: "E-Rumaksa",
       phoneNumber: school.phone || "",
       callbackUrl: `${baseUrl}/api/payments/webhook/duitku`,
       returnUrl,
@@ -1010,7 +1020,7 @@ function createSchoolTenant(input, options = {}) {
 
 function fullPlatformBackup() {
   return {
-    app: "Sarprah SaaS",
+    app: "E-Rumaksa SaaS",
     formatVersion: 1,
     createdAt: new Date().toISOString(),
     platform: platformState(),
@@ -1114,7 +1124,7 @@ async function handlePlatformApi(req, res) {
         });
         try {
           const branding = platformState().settings.branding || {};
-          const appName = String(branding.appName || "Sarprah").slice(0, 80);
+          const appName = String(branding.appName || "E-Rumaksa").slice(0, 80);
           await sendFonnteMessage(whatsapp.fonnteTokenCipher, recoveryPhone,
             `Kode OTP pemulihan akun Super Admin ${appName}: ${code}. Kode berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun.`);
         } catch (error) {
@@ -1539,12 +1549,12 @@ async function handlePlatformApi(req, res) {
     const backup = fullPlatformBackup();
     auditPlatform("Membuat backup platform", backup.createdAt);
     return send(res, 200, JSON.stringify(backup), "application/json; charset=utf-8", {
-      "Content-Disposition": `attachment; filename="sarprah-saas-backup-${backup.createdAt.slice(0, 10)}.json"`
+      "Content-Disposition": `attachment; filename="erumaksa-platform-backup-${backup.createdAt.slice(0, 10)}.json"`
     }), true;
   }
   if (req.method === "POST" && pathname === "/api/platform/restore") {
     const backup = await readJsonBody(req, 50_000_000);
-    if (!backup || backup.app !== "Sarprah SaaS" || backup.formatVersion !== 1 ||
+    if (!backup || !["Sarprah SaaS", "E-Rumaksa SaaS"].includes(backup.app) || backup.formatVersion !== 1 ||
         !backup.platform || typeof backup.platform.settings !== "object" || !Array.isArray(backup.platform.plans) ||
         !Array.isArray(backup.schools) || backup.schools.length > 10000 ||
         !Array.isArray(backup.auditLogs)) return send(res, 400, JSON.stringify({ error: "File backup platform tidak valid atau formatnya tidak didukung." })), true;
@@ -1874,9 +1884,9 @@ async function handleApi(req, res) {
   if (req.method === "GET" && req.url === "/api/branding") {
     const branding = platformState().settings.branding || {};
     return send(res, 200, JSON.stringify({
-      appName: typeof branding.appName === "string" && branding.appName.trim() ? branding.appName : "Sarprah",
+      appName: typeof branding.appName === "string" && branding.appName.trim() ? branding.appName : "E-Rumaksa",
       appTagline: typeof branding.tagline === "string" ? branding.tagline : "Sistem Manajemen Sarana & Prasarana",
-      appLogo: typeof branding.logo === "string" ? branding.logo : ""
+      appLogo: typeof branding.logo === "string" && branding.logo ? branding.logo : "/assets/images/erumaksa-logo.png"
     }));
   }
   if (req.method === "GET" && req.url === "/api/auth/registration-options") {
@@ -1912,7 +1922,7 @@ async function handleApi(req, res) {
     ipRecent.push(now);
     registrationOtpSendAttempts.set(ipKey, ipRecent);
     const branding = platformState().settings.branding || {};
-    const appName = String(branding.appName || "Sarprah").slice(0, 80);
+    const appName = String(branding.appName || "E-Rumaksa").slice(0, 80);
     try {
       await sendFonnteMessage(whatsapp.fonnteTokenCipher, phone, `Kode OTP pendaftaran ${appName}: ${code}. Kode berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun.`);
     } catch (error) {
@@ -2100,7 +2110,7 @@ async function handleApi(req, res) {
   if (req.method === "GET" && req.url === "/api/backup") {
     const backup = createBackup(session.schoolId);
     return send(res, 200, JSON.stringify(backup), "application/json; charset=utf-8", {
-      "Content-Disposition": `attachment; filename="sarprah-backup-${backup.createdAt.slice(0, 10)}.json"`
+      "Content-Disposition": `attachment; filename="erumaksa-backup-${backup.createdAt.slice(0, 10)}.json"`
     });
   }
   if (req.method === "POST" && req.url === "/api/restore") {
@@ -2229,7 +2239,7 @@ async function handleApi(req, res) {
     const recipient = tenant?.school?.principalWhatsapp || "";
     if (!config?.token_cipher) return send(res, 400, JSON.stringify({ error: "Simpan token Fonnte terlebih dahulu." }));
     if (!normalizeWhatsAppNumber(recipient)) return send(res, 400, JSON.stringify({ error: "Isi nomor WhatsApp Kepala Sekolah pada Profil Sekolah terlebih dahulu." }));
-    await sendFonnteMessage(config.token_cipher, recipient, `Uji koneksi WhatsApp Sarprah ${tenant.school.name || ""}. Notifikasi siap digunakan.`);
+    await sendFonnteMessage(config.token_cipher, recipient, `Uji koneksi WhatsApp E-Rumaksa ${tenant.school.name || ""}. Notifikasi siap digunakan.`);
     return send(res, 200, JSON.stringify({ ok: true }));
   }
   return false;
@@ -2323,7 +2333,7 @@ async function runWhatsAppNotificationsIfDue() {
           try {
             const good = (state.goods || []).find((row) => row.id === procurement.goodId);
             await sendFonnteMessage(config.token_cipher, principalPhone,
-              `Pengajuan pengadaan baru di ${schoolName}: ${procurement.title || good?.name || "Barang"}. Prioritas: ${procurement.priority || "Normal"}. Pengusul: ${procurement.proposer || "—"}. Silakan tinjau di Sarprah.`);
+              `Pengajuan pengadaan baru di ${schoolName}: ${procurement.title || good?.name || "Barang"}. Prioritas: ${procurement.priority || "Normal"}. Pengusul: ${procurement.proposer || "—"}. Silakan tinjau di E-Rumaksa.`);
             procurement.whatsappNotifiedAt = new Date().toISOString();
             delete procurement.whatsappLastError;
           } catch (error) {
@@ -2347,8 +2357,8 @@ async function runWhatsAppNotificationsIfDue() {
           try {
             const good = (state.goods || []).find((row) => row.id === loan.goodId);
             const message = remainingDays < 0
-              ? `Pengingat Sarprah ${schoolName}: peminjaman ${good?.name || "barang"} sudah terlambat ${Math.abs(remainingDays)} hari. Mohon segera mengembalikan barang.`
-              : `Pengingat Sarprah ${schoolName}: masa pinjam ${good?.name || "barang"} akan berakhir ${remainingDays === 0 ? "hari ini" : `dalam ${remainingDays} hari`} (jatuh tempo ${loan.dueDate}).`;
+              ? `Pengingat E-Rumaksa ${schoolName}: peminjaman ${good?.name || "barang"} sudah terlambat ${Math.abs(remainingDays)} hari. Mohon segera mengembalikan barang.`
+              : `Pengingat E-Rumaksa ${schoolName}: masa pinjam ${good?.name || "barang"} akan berakhir ${remainingDays === 0 ? "hari ini" : `dalam ${remainingDays} hari`} (jatuh tempo ${loan.dueDate}).`;
             await sendFonnteMessage(config.token_cipher, loan.whatsapp, message);
             loan.whatsappReminderSentKey = reminderKey;
             loan.whatsappReminderSentAt = new Date().toISOString();
@@ -2368,7 +2378,7 @@ async function runWhatsAppNotificationsIfDue() {
 }
 
 server.listen(port, "0.0.0.0", () => {
-  console.log(`Sarprah siap di http://localhost:${port}`);
+  console.log(`E-Rumaksa siap di http://localhost:${port}`);
 });
 setInterval(() => {
   runTelegramBackupIfDue().catch((error) => console.error(`Scheduler backup gagal: ${error.message}`));

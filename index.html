@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f97316">
-  <title>Sarprah — Manajemen Sarana & Prasarana</title>
-  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Cpath d='M18 20h12v12H18zm16 0h12v12H34zM18 36h12v12H18zm16 0h12v12H34z' fill='white'/%3E%3C/svg%3E" data-default-href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Cpath d='M18 20h12v12H18zm16 0h12v12H34zM18 36h12v12H18zm16 0h12v12H34z' fill='white'/%3E%3C/svg%3E">
+  <title>E-Rumaksa — Manajemen Sarana & Prasarana</title>
+  <link id="appFavicon" rel="icon" type="image/png" href="/assets/images/erumaksa-logo.png" data-default-href="/assets/images/erumaksa-logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] } } } }
@@ -25,10 +25,10 @@
       <div class="brand-mark brand-mark-lg" data-app-brand><i data-lucide="boxes"></i></div>
       <div class="login-illustration"><div class="illustration-building"><i data-lucide="school"></i></div><span class="float-dot dot-a"></span><span class="float-dot dot-b"></span><span class="float-dot dot-c"></span></div>
       <div><p class="eyebrow text-orange-100">PENGELOLAAN ASET SEKOLAH</p><h1>Semua aset,<br>lebih <span>terkendali.</span></h1><p class="login-art-copy">Satu ruang kerja untuk merawat, memantau, dan mengembangkan sarana prasarana sekolah.</p></div>
-      <span class="login-art-foot">© 2025 <span data-app-name>Sarprah</span> · Dibuat untuk sekolah Indonesia</span>
+      <span class="login-art-foot">© 2025 <span data-app-name>E-Rumaksa</span> · Dibuat untuk sekolah Indonesia</span>
     </div>
     <div class="login-form-wrap"><form id="loginForm" class="login-form">
-      <div class="mobile-login-brand"><span class="brand-mark" data-app-brand><i data-lucide="boxes"></i></span><b data-app-name>Sarprah</b></div>
+      <div class="mobile-login-brand"><span class="brand-mark" data-app-brand><i data-lucide="boxes"></i></span><b data-app-name>E-Rumaksa</b></div>
       <p class="eyebrow text-orange-600">SELAMAT DATANG KEMBALI</p><h2>Masuk ke akun Anda</h2><p class="muted mb-8">Kelola Data Barang sekolah dengan lebih mudah.</p>
       <label class="field-label">Kode sekolah<input id="loginSchoolCode" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9]{4}" maxlength="4" placeholder="Contoh: 0001 atau A1B2" autocomplete="organization" required></label>
       <label class="field-label">Alamat email<input id="loginEmail" type="email" placeholder="nama@sekolah.sch.id" autocomplete="username" required></label>
@@ -38,7 +38,7 @@
       <p class="login-register-link">Belum memiliki akun sekolah? <button id="showSchoolRegistration" type="button">Daftarkan sekolah</button></p>
     </form>
     <section id="schoolRegistrationPanel" class="login-form hidden">
-      <div class="mobile-login-brand"><span class="brand-mark" data-app-brand><i data-lucide="boxes"></i></span><b data-app-name>Sarprah</b></div>
+      <div class="mobile-login-brand"><span class="brand-mark" data-app-brand><i data-lucide="boxes"></i></span><b data-app-name>E-Rumaksa</b></div>
       <p class="eyebrow text-orange-600">MULAI MENGELOLA SARPRAS</p><h2>Daftarkan sekolah</h2>
       <form id="schoolRegistrationForm" novalidate>
         <label class="field-label">Nama sekolah<input name="schoolName" type="text" maxlength="180" required></label>
@@ -68,7 +68,7 @@
   <div id="appShell" class="app-shell hidden">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-mark" data-app-brand><i data-lucide="boxes"></i></div><div class="sidebar-brand-copy"><b data-app-name>Sarprah</b><small data-app-tagline>School asset manager</small></div>
+        <div class="brand-mark" data-app-brand><i data-lucide="boxes"></i></div><div class="sidebar-brand-copy"><b data-app-name>E-Rumaksa</b><small data-app-tagline>School asset manager</small></div>
         <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Ciutkan sidebar" title="Ciutkan sidebar"><i data-lucide="panel-left-close"></i></button>
         <button id="closeSidebar" class="icon-btn sidebar-close" aria-label="Tutup menu"><i data-lucide="x"></i></button>
       </div>

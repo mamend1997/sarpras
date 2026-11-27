@@ -231,7 +231,7 @@
     activityLog: ["Log Aktivitas", "Riwayat perubahan dan aktivitas pengguna aplikasi.", "history"],
     trash: ["Kotak Sampah", "Pulihkan data yang dihapus atau hapus permanen.", "trash-2"],
     helpTickets: ["Bantuan & Tiket Kendala", "Temukan bantuan atau kirim laporan kendala.", "life-buoy"],
-    userGuide: ["Petunjuk Pengguna", "Panduan menggunakan fitur-fitur Sarprah.", "book-open"],
+    userGuide: ["Petunjuk Pengguna", "Panduan menggunakan fitur-fitur E-Rumaksa.", "book-open"],
     termsSla: ["Syarat & SLA", "Baca ketentuan penggunaan dan tingkat layanan yang ditetapkan Super Admin.", "file-check-2"],
     subscriptionBilling: ["Tagihan & Pembayaran", "Lihat tagihan langganan dan lanjutkan pembayaran melalui gateway yang aktif.", "credit-card"],
     theme: ["Tema", "Pilih warna dasar tampilan akun sekolah.", "palette"],
@@ -638,7 +638,7 @@
     if (type === "terms") {
       const terms = esc(tenantPortalContent.terms || "Ketentuan layanan belum tersedia.").replace(/\n/g, "<br>");
       const sla = esc(tenantPortalContent.sla || "Informasi SLA belum tersedia.").replace(/\n/g, "<br>");
-      showModal(`<div class="modal-backdrop" id="modalBackdrop"><section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="tenantTermsTitle"><div class="modal-header"><div><h2 id="tenantTermsTitle">Syarat &amp; SLA</h2><p>Ketentuan layanan platform Sarprah</p></div><button type="button" class="modal-close" data-action="close"><i data-lucide="x"></i></button></div><div class="settings-card"><h3>Syarat penggunaan</h3><p>${terms}</p></div><div class="settings-card mt-4"><h3>Tingkat layanan (SLA)</h3><p>${sla}</p></div></section></div>`, true);
+      showModal(`<div class="modal-backdrop" id="modalBackdrop"><section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="tenantTermsTitle"><div class="modal-header"><div><h2 id="tenantTermsTitle">Syarat &amp; SLA</h2><p>Ketentuan layanan platform E-Rumaksa</p></div><button type="button" class="modal-close" data-action="close"><i data-lucide="x"></i></button></div><div class="settings-card"><h3>Syarat penggunaan</h3><p>${terms}</p></div><div class="settings-card mt-4"><h3>Tingkat layanan (SLA)</h3><p>${sla}</p></div></section></div>`, true);
       return;
     }
     const manuals = tenantPortalContent.manuals || [];
@@ -743,8 +743,12 @@
   function ensureBrandingDefaults() {
     if (!state.settings || typeof state.settings !== "object") state.settings = {};
     let changed = false;
+    if (state.settings.appName === "Sarprah") {
+      state.settings.appName = "E-Rumaksa";
+      changed = true;
+    }
     if (typeof state.settings.appName !== "string" || !state.settings.appName.trim()) {
-      state.settings.appName = "Sarprah";
+      state.settings.appName = "E-Rumaksa";
       changed = true;
     }
     if (typeof state.settings.appTagline !== "string") {
@@ -752,7 +756,10 @@
       changed = true;
     }
     if (typeof state.settings.appLogo !== "string") {
-      state.settings.appLogo = "";
+      state.settings.appLogo = "/assets/images/erumaksa-logo.png";
+      changed = true;
+    } else if (!state.settings.appLogo) {
+      state.settings.appLogo = "/assets/images/erumaksa-logo.png";
       changed = true;
     }
     return changed;
@@ -1064,7 +1071,7 @@
     document.documentElement.style.setProperty("--theme-primary", theme.primary);
     document.documentElement.style.setProperty("--theme-dark", theme.dark);
     document.documentElement.style.setProperty("--theme-soft", theme.soft);
-    const appName = state.settings.appName.trim() || "Sarprah";
+    const appName = state.settings.appName.trim() || "E-Rumaksa";
     const appLogo = state.settings.appLogo;
     document.title = `${appName} — Manajemen Sarana & Prasarana`;
     $$("[data-app-name]").forEach((node) => { node.textContent = appName; });
@@ -3225,7 +3232,7 @@
   function renderBackup() {
     const editable = activeUser?.role === "Administrator";
     return `${pageHeading(`<button class="btn-secondary" data-action="download-backup"><i data-lucide="download"></i>Backup sekarang</button><label class="btn-primary ${editable ? "" : "disabled-button"}"><i data-lucide="upload"></i>Restore backup<input id="restoreFile" type="file" accept=".json,application/json" ${editable ? "" : "disabled"} hidden></label>`)}
-      <section class="settings-card"><div class="backup-card-heading"><span class="backup-icon"><i data-lucide="hard-drive-download"></i></span><div><h3>Backup & Restore</h3><p>Buat file backup JSON atau pulihkan data aplikasi dari file backup Sarprah sebelumnya.</p></div></div>
+      <section class="settings-card"><div class="backup-card-heading"><span class="backup-icon"><i data-lucide="hard-drive-download"></i></span><div><h3>Backup & Restore</h3><p>Buat file backup JSON atau pulihkan data aplikasi sebelumnya.</p></div></div>
       <div class="backup-note"><i data-lucide="shield-check"></i><span>Restore mengganti data aplikasi, tetapi tetap mempertahankan akun Administrator yang sedang masuk. Buat backup terlebih dahulu sebelum memulihkan data.</span></div></section>
       <form id="telegramSettingsForm" class="settings-card"><div class="backup-card-heading"><span class="backup-icon telegram"><i data-lucide="send"></i></span><div><h3>Backup Otomatis Telegram</h3><p>Jadwalkan pengiriman file backup JSON ke chat Telegram setiap hari.</p></div><span id="telegramStatus" class="badge neutral">Memuat pengaturan…</span></div>
       <div class="form-grid">
@@ -3474,11 +3481,11 @@
           throw new Error(error.error || `HTTP ${response.status}`);
         }
         backup = await response.json();
-      } else backup = { app: "Sarprah", formatVersion: 1, createdAt: new Date().toISOString(), state };
+      } else backup = { app: "E-Rumaksa", formatVersion: 1, createdAt: new Date().toISOString(), state };
       const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(file);
-      link.download = `sarprah-backup-${backup.createdAt.slice(0, 10)}.json`;
+      link.download = `erumaksa-backup-${backup.createdAt.slice(0, 10)}.json`;
       link.click();
       URL.revokeObjectURL(link.href);
       showToast("File backup berhasil dibuat.");
@@ -6330,11 +6337,11 @@
       const goods = recordsForAcademicYear("goods");
       const quantity = goods.reduce((total, good) => total + Math.max(0, Number(good.quantity) || 0), 0);
       const rows = [["Kategori", "Jumlah"], ["Jenis Barang", goods.length], ["Jumlah Barang", quantity], ["Peminjaman", state.loans.length], ["Pengadaan", state.procurements.length]];
-      downloadExcel("ringkasan-sarprah.xlsx", rows);
+      downloadExcel("ringkasan-erumaksa.xlsx", rows);
       return;
     }
     const rows = [config.cols.map(([, label]) => label), recordsForCurrentAcademicYear(key).map((row) => config.cols.map(([field]) => plainCell(key, field, row)))];
-    downloadExcel(`${key}-sarprah.xlsx`, rows);
+    downloadExcel(`${key}-erumaksa.xlsx`, rows);
   }
 
   function exportReport() {

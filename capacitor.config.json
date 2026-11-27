@@ -1,0 +1,12 @@
+{
+  "appId": "id.erumaksa.app",
+  "appName": "E-Rumaksa",
+  "webDir": "mobile/www",
+  "server": {
+    "url": "https://e-rumaksa.web.id/",
+    "cleartext": false,
+    "allowNavigation": [
+      "e-rumaksa.web.id"
+    ]
+  }
+}

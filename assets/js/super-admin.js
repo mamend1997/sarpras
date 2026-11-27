@@ -167,7 +167,7 @@
     ).join("");
   }
   function applyPlatformBranding(branding = {}) {
-    const appName = String(branding.appName || "Sarprah").trim() || "Sarprah";
+    const appName = String(branding.appName || "E-Rumaksa").trim() || "E-Rumaksa";
     const appLogo = typeof branding.logo === "string" ? branding.logo : typeof branding.appLogo === "string" ? branding.appLogo : "";
     const initials = appName.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "SP";
     document.title = `${appName} · Super Admin`;
@@ -349,7 +349,7 @@
   }
   function brandingView() {
     const b = data.settings.branding || {};
-    return `${intro("Branding sistem", "Tentukan nama, tagline, dan logo yang muncul pada aplikasi sekolah serta panel Super Admin.")}${panel("Identitas platform", `<form id="brandingForm">${field("Nama aplikasi", "appName", b.appName || "Sarprah", "text", "required maxlength=80")}${field("Tagline", "tagline", b.tagline || "", "text", "maxlength=160")}<label class="field">Logo aplikasi (gambar)<input name="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>${b.logo ? `<p class="help-text">Logo sudah tersimpan. Kosongkan file untuk mempertahankan logo.</p>` : ""}<div class="modal-actions"><button class="primary">Simpan branding</button></div></form>`)}`;
+    return `${intro("Branding sistem", "Tentukan nama, tagline, dan logo yang muncul pada aplikasi sekolah serta panel Super Admin.")}${panel("Identitas platform", `<form id="brandingForm">${field("Nama aplikasi", "appName", b.appName || "E-Rumaksa", "text", "required maxlength=80")}${field("Tagline", "tagline", b.tagline || "", "text", "maxlength=160")}<label class="field">Logo aplikasi (gambar)<input name="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>${b.logo ? `<p class="help-text">Logo sudah tersimpan. Kosongkan file untuk mempertahankan logo.</p>` : ""}<div class="modal-actions"><button class="primary">Simpan branding</button></div></form>`)}`;
   }
   function pricingView() {
     const settings = data.settings;
@@ -419,7 +419,7 @@
     const wa = data.settings.whatsapp || {};
     return `${intro("WhatsApp Gateway", "Gunakan Fonnte untuk mengirim pesan uji dan menghubungkan notifikasi WhatsApp sekolah.")}<div class="grid-2">
       ${panel("Konfigurasi Fonnte", `<form id="whatsappForm">${field("Token API Fonnte", "fonnteToken", "", "password", "autocomplete=new-password") }<p class="help-text">${wa.configured ? "Token Fonnte tersimpan terenkripsi. Kosongkan untuk mempertahankan token." : "Token Fonnte belum disimpan."}</p><label class="check-option"><input type="checkbox" name="registrationOtpEnabled" ${wa.registrationOtpEnabled ? "checked" : ""}>Wajibkan kode OTP WhatsApp untuk pendaftaran sekolah</label><p class="help-text">Pendaftar harus memverifikasi nomor WhatsApp sebelum tenant dibuat. Fonnte wajib dikonfigurasi terlebih dahulu.</p><div class="modal-actions"><button class="primary">Simpan konfigurasi</button></div></form>`)}
-      ${panel("Kirim pesan uji", `<form id="whatsappSendForm">${field("Nomor tujuan (internasional)", "to", "", "tel", "placeholder=6281234567890 required")}${textarea("Pesan", "text", "Informasi layanan Sarprah.", "required maxlength=4000")}<div class="modal-actions"><button class="secondary">Kirim pesan</button></div></form>`)}</div>`;
+      ${panel("Kirim pesan uji", `<form id="whatsappSendForm">${field("Nomor tujuan (internasional)", "to", "", "tel", "placeholder=6281234567890 required")}${textarea("Pesan", "text", "Informasi layanan E-Rumaksa.", "required maxlength=4000")}<div class="modal-actions"><button class="secondary">Kirim pesan</button></div></form>`)}</div>`;
   }
   function backupView() {
     return `${intro("Backup & restore", "Cadangkan atau pulihkan konfigurasi SaaS, data tenant, dan audit logs.")}<div class="grid-2">
@@ -431,7 +431,7 @@
           ${field("Token Bot Telegram", "botToken", "", "password", "autocomplete=new-password placeholder=123456:token")}
           ${field("Jam backup harian", "backupTime", "16:00", "time", "required")}
           ${selectField("Zona waktu", "timezone", "Asia/Jakarta", [["Asia/Jakarta", "WIB — Asia/Jakarta"], ["Asia/Makassar", "WITA — Asia/Makassar"], ["Asia/Jayapura", "WIT — Asia/Jayapura"]])}
-          ${textarea("Teks pesan uji koneksi", "testMessage", "Uji koneksi auto backup Telegram Sarprah SaaS berhasil.", "rows=3 maxlength=4000 required")}
+          ${textarea("Teks pesan uji koneksi", "testMessage", "Uji koneksi auto backup Telegram E-Rumaksa berhasil.", "rows=3 maxlength=4000 required")}
         </div><label class="check-option"><input type="checkbox" name="enabled">Aktifkan auto backup Telegram Super Admin</label>
         <p id="platformTelegramTokenStatus" class="help-text">Token bot disimpan terenkripsi dan tidak ditampilkan kembali.</p>
         <p id="platformTelegramBackupStatus" class="help-text">Memuat status backup...</p>
@@ -695,7 +695,7 @@
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = url; link.download = `sarprah-saas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.href = url; link.download = `erumaksa-platform-backup-${new Date().toISOString().slice(0, 10)}.json`;
         link.click(); URL.revokeObjectURL(url);
       } catch (error) { toast(error.message, true); }
     }

@@ -1,4 +1,4 @@
-# Sarprah
+# E-Rumaksa
 
 Aplikasi web manajemen sarana dan prasarana sekolah. Antarmuka menggunakan HTML, Tailwind CSS, dan JavaScript tanpa proses build; data disimpan di SQLite saat dijalankan melalui server dan tetap memiliki cadangan LocalStorage untuk mode offline.
 
@@ -21,6 +21,15 @@ Aplikasi web manajemen sarana dan prasarana sekolah. Antarmuka menggunakan HTML,
 2. Jalankan `npm start`.
 3. Buka `http://localhost:3000`.
 
+## Aplikasi Android
+
+Aplikasi Android menggunakan Capacitor dan membuka server E-Rumaksa melalui HTTPS. Pastikan server sudah dideploy sebelum membagikan APK; perubahan web tampil di aplikasi setelah deploy.
+
+- Sinkronkan project Android: `npm run android:sync`.
+- Buat APK debug: `npm run android:apk`.
+- APK berada di `android/app/build/outputs/apk/debug/app-debug.apk`. APK debug untuk uji/pemasangan langsung; distribusi Google Play membutuhkan proses rilis dan penandatanganan tersendiri.
+- Package ID Android: `id.erumaksa.app`. URL server diatur di `capacitor.config.json`.
+
 Server membaca `PORT` dari environment, sehingga dapat dijalankan sebagai web service Railway. Secara lokal, berkas database `sarprah.sqlite` dibuat otomatis di folder proyek dan tidak perlu di-commit. Di Railway, buka pengaturan service → **Volumes**, tambahkan Volume dengan mount path `/data`; Railway akan menyediakan `RAILWAY_VOLUME_MOUNT_PATH` dan aplikasi menyimpan database serta kunci enkripsinya di sana. Jika `DB_PATH` menunjuk ke luar Volume, aplikasi memakai lokasi default di dalam Volume. Tanpa Volume, aplikasi tetap berjalan, tetapi login dan data dapat hilang saat redeploy; log akan meminta Volume dipasang.
 
 Perintah `npm start` menonaktifkan hanya peringatan bawaan Node `ExperimentalWarning` dari `node:sqlite`; peringatan tersebut tidak memengaruhi operasi database.
@@ -41,7 +50,7 @@ Data contoh lama tetap tersedia setelah database dimigrasikan. Sekolah baru dapa
 ## Backup & Telegram
 
 - Login sebagai Administrator, buka **Backup & Telegram**, lalu gunakan **Backup sekarang** untuk mengunduh file JSON.
-- Restore menerima file backup JSON Sarprah dan mengganti seluruh data aplikasi. Buat backup sebelum melakukan restore.
+- Restore menerima file backup JSON E-Rumaksa maupun format lama dan mengganti seluruh data aplikasi. Buat backup sebelum melakukan restore.
 - Di **Data Sekolah → Identitas Aplikasi**, Administrator dapat mengubah nama dan logo aplikasi. Nama memperbarui label aplikasi serta judul tab browser; logo juga otomatis digunakan sebagai favicon.
 - **Manajemen File** hanya tersedia untuk Administrator. Halaman ini menampilkan gambar yang tersimpan dalam data tenant dan menghapus gambar tanpa menghapus transaksi atau inventaris terkait. Dashboard menampilkan pemakaian dan sisa kuota foto di bagian paling bawah; kuota default 1 GB (1.024 MB) dapat diubah dengan `SARPRAH_TENANT_STORAGE_QUOTA_MB`.
 - Saat server aktif, perubahan disinkronkan ke SQLite hanya untuk bagian data yang berubah; kegagalan kuota LocalStorage tidak menghalangi penyimpanan server. Pemulihan perubahan lokal yang tertunda dilakukan otomatis saat Administrator masuk kembali. Salinan pemulihan dipisahkan menurut kode sekolah agar tidak tercampur antar-tenant; login offline hanya berlaku untuk sekolah yang sama dengan data lokal.
@@ -53,7 +62,7 @@ Data contoh lama tetap tersedia setelah database dimigrasikan. Sekolah baru dapa
 - Super Admin dapat mengaktifkan atau menonaktifkan gateway pembayaran otomatis Kasera Pay, Xendit, dan Duitku secara terpisah dari QRIS manual. Simpan kredensial pada **QRIS & harga**, uji pada mode sandbox, lalu daftarkan URL callback yang ditampilkan pada dashboard penyedia.
 - Checkout pembayaran memerlukan domain HTTPS publik; atur `PUBLIC_APP_URL` di server produksi. Webhook memverifikasi signature/token dan nominal sebelum mengubah status tagihan. Pastikan metode QRIS diaktifkan pada akun merchant penyedia.
 - Di **WhatsApp Gateway**, masukkan token API Fonnte dan aktifkan/nonaktifkan OTP pendaftaran. OTP hanya tersedia jika token Fonnte telah tersimpan; kode berlaku 10 menit dan pendaftaran sekolah tidak meminta jenjang.
-- Lupa kata sandi Super Admin dapat dipulihkan dengan OTP Fonnte. Selain token Fonnte yang tersimpan di **WA Gateway**, atur `SARPRAH_SUPER_ADMIN_RECOVERY_PHONE` pada environment server ke nomor WhatsApp tepercaya (format Indonesia, misalnya `081234567890`); di Railway, tambahkan pada **Project → service Sarprah → Variables**, lalu redeploy. Kode berlaku 10 menit dan setiap pemulihan membatalkan sesi Super Admin yang sedang aktif. OTP tidak dikirim ke nomor yang dimasukkan pada formulir. Username/email boleh dikosongkan jika hanya ada satu akun Super Admin. OTP hanya mereset akun yang masih ada; jika semua akun Super Admin terhapus, setup awal akan terbuka kembali untuk membuat akun baru. Jika hanya akun tertentu yang terhapus sementara akun lain masih ada, pulihkan backup platform. Email belum digunakan sebagai jalur pemulihan karena server belum dikonfigurasi untuk mengirim email.
+- Lupa kata sandi Super Admin dapat dipulihkan dengan OTP Fonnte. Selain token Fonnte yang tersimpan di **WA Gateway**, atur `SARPRAH_SUPER_ADMIN_RECOVERY_PHONE` pada environment server ke nomor WhatsApp tepercaya (format Indonesia, misalnya `081234567890`); di Railway, tambahkan pada **Project → service E-Rumaksa → Variables**, lalu redeploy. Kode berlaku 10 menit dan setiap pemulihan membatalkan sesi Super Admin yang sedang aktif. OTP tidak dikirim ke nomor yang dimasukkan pada formulir. Username/email boleh dikosongkan jika hanya ada satu akun Super Admin. OTP hanya mereset akun yang masih ada; jika semua akun Super Admin terhapus, setup awal akan terbuka kembali untuk membuat akun baru. Jika hanya akun tertentu yang terhapus sementara akun lain masih ada, pulihkan backup platform. Email belum digunakan sebagai jalur pemulihan karena server belum dikonfigurasi untuk mengirim email.
 
 ## Pemindaian barcode dan supplier
 
