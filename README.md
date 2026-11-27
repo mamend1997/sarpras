@@ -29,6 +29,8 @@ Aplikasi Android menggunakan Capacitor dan membuka server E-Rumaksa melalui HTTP
 - Buat APK debug: `npm run android:apk`.
 - APK berada di `android/app/build/outputs/apk/debug/app-debug.apk`. APK debug untuk uji/pemasangan langsung; distribusi Google Play membutuhkan proses rilis dan penandatanganan tersendiri.
 - Package ID Android: `id.erumaksa.app`. URL server diatur di `capacitor.config.json`.
+- Pemindaian barcode meminta izin kamera Android saat pertama kali digunakan; kamera opsional agar perangkat tanpa kamera tetap dapat memakai input kode manual.
+- Aplikasi menyembunyikan status bar; bilah navigasi Android tetap tersedia.
 
 Server membaca `PORT` dari environment, sehingga dapat dijalankan sebagai web service Railway. Secara lokal, berkas database `sarprah.sqlite` dibuat otomatis di folder proyek dan tidak perlu di-commit. Di Railway, buka pengaturan service → **Volumes**, tambahkan Volume dengan mount path `/data`; Railway akan menyediakan `RAILWAY_VOLUME_MOUNT_PATH` dan aplikasi menyimpan database serta kunci enkripsinya di sana. Jika `DB_PATH` menunjuk ke luar Volume, aplikasi memakai lokasi default di dalam Volume. Tanpa Volume, aplikasi tetap berjalan, tetapi login dan data dapat hilang saat redeploy; log akan meminta Volume dipasang.
 
