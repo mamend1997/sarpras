@@ -173,6 +173,7 @@
   let activeUser = null;
   let tenantFeatureAccess = {};
   let tenantSchool = null;
+  let helpAssistantSettings = null;
   let tenantPortalContent = { terms: "", sla: "", announcements: [], manuals: [] };
   let tenantBillingData = null;
   let registrationOtpRequired = false;
@@ -7006,7 +7007,73 @@
     syncProfile();
     $("#headerSchoolName").textContent = state.school.name;
     renderHeaderAcademicYear();
+    setupHelpAssistant(helpAssistantSettings);
     renderNavigation(); navigate(page);
+  }
+
+  function setupHelpAssistant(config) {
+    const widget = $("#aiHelpWidget");
+    if (!widget) return;
+    widget.hidden = config?.enabled === false || !activeUser;
+    if (widget.hidden) return;
+    $("#aiHelpTitle").textContent = config?.title || "Asisten E-Rumaksa";
+    $("#aiHelpGreeting").textContent = config?.greeting || "Ceritakan apa yang ingin Anda lakukan, saya akan menunjukkan menu yang tepat.";
+    const guides = Array.isArray(config?.guides) ? config.guides : [];
+    $("#aiHelpSuggestions").innerHTML = guides.slice(0, 3).map((guide) =>
+      `<button type="button" data-help-query="${esc(guide.question)}">${esc(guide.question)}</button>`
+    ).join("");
+    if (widget.dataset.bound === "true") return;
+    widget.dataset.bound = "true";
+    const panel = $("#aiHelpPanel");
+    const toggle = $("#aiHelpToggle");
+    const question = $("#aiHelpQuestion");
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) question.focus();
+    };
+    toggle.addEventListener("click", () => setOpen(panel.hidden));
+    $("#aiHelpClose").addEventListener("click", () => setOpen(false));
+    $("#aiHelpSuggestions").addEventListener("click", (event) => {
+      const suggestion = event.target.closest("[data-help-query]");
+      if (!suggestion) return;
+      question.value = suggestion.dataset.helpQuery;
+      $("#aiHelpForm").requestSubmit();
+    });
+    $("#aiHelpForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = question.value.trim().toLocaleLowerCase("id-ID").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const tokens = query.split(/\s+/).filter((token) => token.length > 2);
+      const ranked = guides.map((guide) => {
+        const searchable = `${guide.question || ""} ${guide.keywords || ""} ${guide.answer || ""}`.toLocaleLowerCase("id-ID").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const score = tokens.reduce((total, token) => total + (searchable.includes(token) ? 1 : 0), 0) + (searchable.includes(query) ? 3 : 0);
+        return { guide, score };
+      }).sort((left, right) => right.score - left.score);
+      const match = ranked[0]?.score > 0 ? ranked[0].guide : null;
+      const response = $("#aiHelpResponse");
+      if (!match) {
+        response.textContent = "Saya belum menemukan panduan yang cocok. Coba kata lain atau hubungi administrator sekolah.";
+        return;
+      }
+      if (!meta[match.page] || !canViewPage(match.page)) {
+        response.textContent = "Menu tujuan panduan ini tidak tersedia untuk akun Anda. Hubungi administrator sekolah.";
+        return;
+      }
+      response.textContent = `${match.answer} Saya membuka ${meta[match.page][0]} dan menyorot menunya.`;
+      navigate(match.page);
+      window.setTimeout(() => {
+        const menuTargets = [...document.querySelectorAll("#sideNav [data-page], #mobileNav [data-page]")];
+        const target = menuTargets.find((element) => element.dataset.page === match.page && element.getClientRects().length);
+        if (!target) return;
+        menuTargets.forEach((element) => element.classList.remove("ai-guide-highlight"));
+        target.classList.add("ai-guide-highlight");
+        if (target.tagName !== "BUTTON") target.setAttribute("tabindex", "-1");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.focus({ preventScroll: true });
+        window.setTimeout(() => target.classList.remove("ai-guide-highlight"), 4200);
+      }, 120);
+    });
+    if (window.lucide) lucide.createIcons({ nodes: [widget] });
   }
 
   function logout() {
@@ -7084,7 +7151,10 @@
     const workspaceCollectionsChanged = ensureWorkspaceCollections();
     const locationDefaultsChanged = ensureLocationDefaults();
     if (academicYearsChanged || barcodesChanged || printDesignChanged || brandingChanged || mobileNavigationChanged || workspaceCollectionsChanged || locationDefaultsChanged) saveState();
-    if (platformBranding) Object.assign(state.settings, platformBranding);
+    if (platformBranding) {
+      helpAssistantSettings = platformBranding.helpAssistant || null;
+      Object.assign(state.settings, platformBranding);
+    }
     applyAppBranding();
     if (activeUser) enterApp();
     else {

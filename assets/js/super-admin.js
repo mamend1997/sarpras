@@ -13,8 +13,21 @@
     ["billing", "Penagihan", "◷"], ["plans", "Paket Langganan", "◇"], ["profile", "Pengaturan Profil", "◉"],
     ["defaultMenus", "Default Menu Sekolah", "☷"], ["branding", "Branding Sistem", "✦"],
     ["pricing", "QRIS & Harga", "▧"], ["terms", "Syarat & SLA", "§"], ["tickets", "Pusat Tiket", "✉"],
-    ["announcements", "Pengumuman & Maintenance", "◉"], ["manuals", "Petunjuk Pengguna", "▤"],
+    ["announcements", "Pengumuman & Maintenance", "◉"], ["manuals", "Petunjuk Pengguna", "▤"], ["helpAssistant", "Bantuan AI", "✧"],
     ["audit", "Audit Logs", "≋"], ["whatsapp", "WA Gateway", "◌"], ["backup", "Backup & Restore", "⤓"]
+  ];
+  const helpGuidePages = [
+    ["dashboard", "Dashboard"], ["goods", "Data Barang"], ["checkGoods", "Cek Barang"], ["loans", "Peminjaman"],
+    ["procurements", "Pengadaan Barang"], ["disposals", "Pemusnahan Barang"], ["depreciations", "Penyusutan"],
+    ["reports", "Laporan"], ["school", "Data Sekolah"], ["printDesign", "Desain Kop & Tanda Tangan"],
+    ["types", "Jenis Barang"], ["categories", "Kategori Barang"], ["units", "Satuan"], ["locations", "Ruang / Lokasi"],
+    ["ownerships", "Kepemilikan"], ["suppliers", "Penyedia / Supplier"], ["funds", "Sumber Dana"],
+    ["academicYears", "Tahun Pelajaran"], ["usages", "Penggunaan BHP"], ["stocktakes", "Stock Opname"],
+    ["barcode", "Cetak Barcode"], ["assetMovements", "Pindah Ruang Barang"], ["repairTickets", "Tiket Perbaikan"],
+    ["maintenanceCalendar", "Kalender Pemeliharaan"], ["activityLog", "Log Aktivitas"], ["trash", "Kotak Sampah"],
+    ["helpTickets", "Bantuan & Tiket Kendala"], ["userGuide", "Petunjuk Pengguna"], ["termsSla", "Syarat & SLA"],
+    ["subscriptionBilling", "Tagihan & Pembayaran"], ["theme", "Tema"], ["fileManager", "Manajemen File"],
+    ["accounts", "Pengaturan"], ["publicPortal", "Portal Publik"], ["waNotifications", "Notifikasi WhatsApp"], ["backup", "Backup & Telegram"]
   ];
   let data = null;
   let admin = null;
@@ -401,6 +414,18 @@
     const rows = (data.manuals || []).map((item) => `<tr><td><b>${esc(item.title)}</b><span class="subtext">${esc(item.url || "")}</span></td><td>${esc(item.type || "Link")}</td><td>${esc(item.target || "Akun Sekolah")}</td><td>${statusBadge(item.active === false ? "Nonaktif" : "Aktif")}</td><td><button class="action-btn" data-manual-toggle="${esc(item.id)}">${item.active === false ? "Aktifkan" : "Nonaktifkan"}</button><button class="action-btn" data-manual-delete="${esc(item.id)}">Hapus</button></td></tr>`).join("");
     return `${intro("Petunjuk pengguna", "Tambahkan tautan PDF atau video agar dapat dibuka di dalam aplikasi sekolah.", `<button class="primary" data-action="add-manual">＋ Tambah petunjuk</button>`)}${panel("Konten bantuan", table(["Judul / URL", "Tipe", "Tampilan", "Status", "Aksi"], rows, "Belum ada petunjuk."))}`;
   }
+  function helpAssistantView() {
+    const config = data.settings.helpAssistant || { enabled: true, title: "Asisten E-Rumaksa", greeting: "Ceritakan apa yang ingin Anda lakukan.", guides: [] };
+    const guides = Array.isArray(config.guides) ? config.guides : [];
+    const guideRows = guides.map((guide, index) => `<section class="help-guide-row"><div class="panel-head"><div><h3>Panduan ${index + 1}</h3></div><button class="action-btn" type="button" data-help-guide-delete="${index}">Hapus</button></div>
+      ${field("Pertanyaan yang dikenali", "guideQuestion", guide.question || "", "text", "required maxlength=120 placeholder=Bagaimana+cari+barang%3F")}
+      ${field("Kata kunci (pisahkan dengan koma)", "guideKeywords", guide.keywords || "", "text", "maxlength=300 placeholder=stok%2C+cari+barang")}
+      ${textarea("Jawaban singkat", "guideAnswer", guide.answer || "", "required maxlength=500 rows=2")}
+      ${selectField("Menu yang dituju dan disorot", "guidePage", guide.page || "dashboard", helpGuidePages)}</section>`).join("");
+    return `${intro("Bantuan AI", "Atur jawaban panduan dan menu yang akan dibuka serta disorot pada akun sekolah.", `<button class="secondary" type="button" data-action="add-help-guide">＋ Tambah panduan</button>`)}
+      <form id="helpAssistantForm">${panel("Tampilan asisten", `<label class="check-option"><input type="checkbox" name="enabled" ${config.enabled !== false ? "checked" : ""}>Tampilkan widget bantuan pada aplikasi sekolah</label>${field("Nama asisten", "title", config.title || "Asisten E-Rumaksa", "text", "required maxlength=80")}${textarea("Pesan pembuka", "greeting", config.greeting || "", "required maxlength=300 rows=2")}`)}
+      ${panel("Daftar panduan", `${guides.length ? guideRows : `<p class="help-text">Belum ada panduan. Tambahkan pertanyaan, kata kunci, jawaban, dan menu tujuannya.</p>`}<div class="modal-actions"><button class="primary">Simpan pengaturan bantuan</button></div>`)}</form>`;
+  }
   function manualModal() {
     showModal("Tambah petunjuk pengguna", "Gunakan URL PDF, video, atau tautan embed yang aman.", `<form id="manualForm">${field("Judul", "title", "", "text", "required maxlength=160")}${field("URL PDF / video", "url", "", "url", "required")}${selectField("Jenis konten", "type", "embed", [["embed", "Embed di aplikasi"], ["link", "Tautan"]])}${selectField("Tampilkan untuk", "target", "Akun Sekolah", [["Akun Sekolah", "Akun Sekolah"], ["Super Admin", "Super Admin"]])}<div class="modal-actions"><button type="button" class="secondary" data-modal-close>Batal</button><button class="primary">Simpan petunjuk</button></div></form>`);
     $("#manualForm").addEventListener("submit", async (event) => {
@@ -473,7 +498,7 @@
       overview: dashboard, schools: schoolsView, payments: paymentsView, billing: billingView, plans: plansView,
       profile: profileView, defaultMenus: defaultMenusView, branding: brandingView, pricing: pricingView,
       terms: termsView, tickets: ticketsView, announcements: announcementsView, manuals: manualsView,
-      audit: auditView, whatsapp: whatsappView, backup: backupView
+      audit: auditView, whatsapp: whatsappView, backup: backupView, helpAssistant: helpAssistantView
     }[view]();
     $("#platformContent").innerHTML = content;
     bindViewForms();
@@ -568,6 +593,26 @@
       event.preventDefault();
       const form = event.currentTarget;
       savePlatform({ settings: { ...data.settings, terms: form.elements.terms.value, sla: form.elements.sla.value } }).catch((error) => toast(error.message, true));
+    });
+    $("#helpAssistantForm")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const questions = new FormData(form).getAll("guideQuestion");
+      const keywords = new FormData(form).getAll("guideKeywords");
+      const answers = new FormData(form).getAll("guideAnswer");
+      const pages = new FormData(form).getAll("guidePage");
+      const guides = questions.map((question, index) => ({
+        question: String(question).trim(), keywords: String(keywords[index] || "").trim(),
+        answer: String(answers[index] || "").trim(), page: String(pages[index] || "dashboard")
+      }));
+      if (guides.some((guide) => !guide.question || !guide.answer)) return toast("Lengkapi pertanyaan dan jawaban setiap panduan.", true);
+      const helpAssistant = {
+        enabled: form.elements.enabled.checked,
+        title: form.elements.title.value.trim(),
+        greeting: form.elements.greeting.value.trim(),
+        guides
+      };
+      savePlatform({ settings: { ...data.settings, helpAssistant } }).catch((error) => toast(error.message, true));
     });
     $("#maintenanceForm")?.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -672,6 +717,16 @@
     }
     if (button.matches("[data-action=add-announcement]")) announcementModal();
     if (button.matches("[data-action=add-manual]")) manualModal();
+    if (button.matches("[data-action=add-help-guide]")) {
+      const settings = data.settings.helpAssistant || { enabled: true, title: "Asisten E-Rumaksa", greeting: "Ceritakan apa yang ingin Anda lakukan.", guides: [] };
+      data.settings.helpAssistant = { ...settings, guides: [...(settings.guides || []), { question: "", keywords: "", answer: "", page: "dashboard" }] };
+      renderView();
+    }
+    if (button.hasAttribute("data-help-guide-delete")) {
+      const settings = data.settings.helpAssistant;
+      settings.guides = settings.guides.filter((_, index) => index !== Number(button.dataset.helpGuideDelete));
+      renderView();
+    }
     if (button.matches("[data-action=test-platform-telegram]")) {
       const text = $("#platformTelegramBackupForm").elements.testMessage.value.trim();
       if (!text) return toast("Isi teks pesan uji koneksi terlebih dahulu.", true);

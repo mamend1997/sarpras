@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/ai-help.css">
   <link rel="stylesheet" href="assets/css/mobile-nav.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -85,6 +86,16 @@
       <div id="printSchoolSignatures" class="report-signatures print-school-signatures" aria-hidden="true"></div>
     </main>
     <nav id="mobileNav" class="mobile-nav"></nav>
+    <div id="aiHelpWidget" class="ai-help-widget" hidden>
+      <section id="aiHelpPanel" class="ai-help-panel" role="dialog" aria-label="Bantuan AI" hidden>
+        <header class="ai-help-header"><div><span class="ai-help-kicker">PANDUAN APLIKASI</span><strong id="aiHelpTitle">Asisten E-Rumaksa</strong></div><button id="aiHelpClose" class="ai-help-close" type="button" aria-label="Tutup bantuan"><i data-lucide="x"></i></button></header>
+        <p id="aiHelpGreeting" class="ai-help-greeting"></p>
+        <form id="aiHelpForm" class="ai-help-form"><input id="aiHelpQuestion" type="search" maxlength="180" placeholder="Contoh: tambah barang" aria-label="Tulis pertanyaan" required><button type="submit" aria-label="Cari panduan"><i data-lucide="arrow-up"></i></button></form>
+        <p id="aiHelpResponse" class="ai-help-response" role="status" aria-live="polite"></p>
+        <div id="aiHelpSuggestions" class="ai-help-suggestions" aria-label="Pertanyaan populer"></div>
+      </section>
+      <button id="aiHelpToggle" class="ai-help-toggle" type="button" aria-label="Buka bantuan AI" aria-expanded="false"><i data-lucide="sparkles"></i></button>
+    </div>
   </div>
   <div id="modalRoot"></div>
   <div id="toastRoot" class="toast-root"></div>

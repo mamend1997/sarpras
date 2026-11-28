@@ -274,11 +274,26 @@ function tenantState(schoolId) {
   return row ? JSON.parse(row.payload) : null;
 }
 
+function defaultHelpAssistantSettings() {
+  return {
+    enabled: true,
+    title: "Asisten E-Rumaksa",
+    greeting: "Ceritakan apa yang ingin Anda lakukan, saya akan menunjukkan menu yang tepat.",
+    guides: [
+      { question: "Bagaimana cara menambah barang?", keywords: "tambah barang, input barang, inventaris baru", answer: "Buka Data Barang untuk menambahkan atau mengelola inventaris sekolah.", page: "goods" },
+      { question: "Bagaimana mencatat peminjaman?", keywords: "pinjam, peminjaman, pengembalian", answer: "Menu Peminjaman mencatat permohonan, barang keluar, dan pengembalian.", page: "loans" },
+      { question: "Bagaimana mengajukan pengadaan?", keywords: "pengadaan, pembelian, usulan barang", answer: "Buka Pengadaan Barang untuk melihat dan mengelola usulan pengadaan.", page: "procurements" },
+      { question: "Di mana melihat laporan?", keywords: "laporan, rekap, cetak", answer: "Buka Laporan untuk melihat rekap Data Barang dan transaksi.", page: "reports" }
+    ]
+  };
+}
+
 function defaultPlatformState() {
   const featureKeys = ["dashboard", "school", "types", "categories", "units", "locations", "ownerships", "suppliers", "funds", "academicYears", "goods", "usages", "stocktakes", "barcode", "repairTickets", "maintenanceCalendar", "loans", "procurements", "disposals", "depreciations", "reports"];
   return {
     settings: {
       branding: { appName: "E-Rumaksa", tagline: "Sistem Manajemen Sarana & Prasarana", logo: "/assets/images/erumaksa-logo.png" },
+      helpAssistant: defaultHelpAssistantSettings(),
       defaultMenus: featureKeys,
       qrisImage: "",
       paymentGateways: {
@@ -1036,6 +1051,7 @@ function fullPlatformBackup() {
 
 function summarizePlatformData() {
   const data = safePlatformState();
+  data.settings.helpAssistant ||= defaultHelpAssistantSettings();
   data.schools = platformSchoolSummaries();
   data.tickets = platformTickets();
   data.auditLogs = getAuditRows.all(500).map(({ payload }) => JSON.parse(payload));
@@ -1883,10 +1899,22 @@ async function handleApi(req, res) {
   }
   if (req.method === "GET" && req.url === "/api/branding") {
     const branding = platformState().settings.branding || {};
+    const helpAssistant = platformState().settings.helpAssistant || defaultHelpAssistantSettings();
     return send(res, 200, JSON.stringify({
       appName: typeof branding.appName === "string" && branding.appName.trim() ? branding.appName : "E-Rumaksa",
       appTagline: typeof branding.tagline === "string" ? branding.tagline : "Sistem Manajemen Sarana & Prasarana",
-      appLogo: typeof branding.logo === "string" && branding.logo ? branding.logo : "/assets/images/erumaksa-logo.png"
+      appLogo: typeof branding.logo === "string" && branding.logo ? branding.logo : "/assets/images/erumaksa-logo.png",
+      helpAssistant: {
+        enabled: helpAssistant.enabled !== false,
+        title: String(helpAssistant.title || "Asisten E-Rumaksa").slice(0, 80),
+        greeting: String(helpAssistant.greeting || "Ceritakan apa yang ingin Anda lakukan.").slice(0, 300),
+        guides: (Array.isArray(helpAssistant.guides) ? helpAssistant.guides : []).slice(0, 100).map((guide) => ({
+          question: String(guide.question || "").slice(0, 120),
+          keywords: String(guide.keywords || "").slice(0, 300),
+          answer: String(guide.answer || "").slice(0, 500),
+          page: String(guide.page || "").slice(0, 40)
+        }))
+      }
     }));
   }
   if (req.method === "GET" && req.url === "/api/auth/registration-options") {
